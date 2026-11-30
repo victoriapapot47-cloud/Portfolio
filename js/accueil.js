@@ -67,39 +67,53 @@
   const cartes = $$(".carte");
   let cible = 0, lisse = 0;
 
+  // Mesures mises en cache (relues seulement au redimensionnement)
+  let course = 0, centres = [], dernierCpt = -1, dernierN = -1, actif = false;
+  function mesurerLayout() {
+    course = piste.scrollWidth - innerWidth;
+    centres = cartes.map((c) => c.offsetLeft + c.offsetWidth / 2);
+  }
   function mesurer() {
     const r = section.getBoundingClientRect();
     cible = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    lancer();
+  }
+  function lancer() {
+    if (!actif) { actif = true; requestAnimationFrame(boucle); }
   }
   addEventListener("scroll", mesurer, { passive: true });
-  addEventListener("resize", mesurer);
+  addEventListener("resize", () => { mesurerLayout(); mesurer(); });
+  addEventListener("load", () => { mesurerLayout(); mesurer(); });
+  document.fonts.ready.then(() => { mesurerLayout(); mesurer(); });
 
-  (function boucle() {
+  function boucle() {
     lisse += (cible - lisse) * 0.09;
-    const course = piste.scrollWidth - innerWidth;
+    if (Math.abs(cible - lisse) < 0.0002) lisse = cible;
     const x = SENS === 1 ? -lisse * course : -(1 - lisse) * course;
-    piste.style.transform = `translate(${x}px, -46%)`;
+    piste.style.transform = `translate3d(${x}px, -46%, 0)`;
     rond.setAttribute("transform", `rotate(${lisse * 360 * SENS} 500 500)`);
 
     // ondulation légère des cartes autour du centre + carte active
     let meilleur = 0, dist = Infinity;
-    cartes.forEach((c, i) => {
-      const r = c.getBoundingClientRect();
-      const d = (r.left + r.width / 2 - innerWidth / 2) / innerWidth;
-      c.style.setProperty("--y", `${Math.abs(d) * 60}px`);
+    centres.forEach((cx, i) => {
+      const d = (cx + x - innerWidth / 2) / innerWidth;
+      cartes[i].style.setProperty("--y", `${(Math.abs(d) * 60).toFixed(1)}px`);
       if (Math.abs(d) < dist) (dist = Math.abs(d)), (meilleur = i);
     });
-    cpt.textContent = String(meilleur + 1).padStart(2, "0");
+    if (meilleur !== dernierCpt) cpt.textContent = String((dernierCpt = meilleur) + 1).padStart(2, "0");
 
     // mots qui s'allument
     const rm = m.getBoundingClientRect();
     const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - rm.top) / (rm.height + innerHeight * 0.3)));
     const n = Math.floor(p * mots.length);
-    mots.forEach((w, i) => w.classList.toggle("allume", i < n));
+    if (n !== dernierN) { dernierN = n; mots.forEach((w, i) => w.classList.toggle("allume", i < n)); }
     fleur.style.transform = `rotate(${scrollY * 0.15}deg)`;
 
-    requestAnimationFrame(boucle);
-  })();
+    if (lisse !== cible) requestAnimationFrame(boucle);
+    else actif = false;
+  }
+  mesurerLayout();
+  mesurer();
 
   /* ---------- Démarrage ---------- */
   construireNavCote();

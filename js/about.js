@@ -31,11 +31,11 @@
       <div class="a-illu" aria-hidden="true">
         <div class="a-illu__cadre">
           <span class="a-illu__bulle">${blocs[0].bulle}</span>
-          <img class="deco deco--logo riso" src="assets/svg/logo.svg" alt="">
-          <img class="perso riso" src="assets/svg/personnage.svg" alt="">
-          <img class="deco deco--etoiles riso" src="assets/svg/etoiles.svg" alt="">
-          <img class="deco deco--fleur riso" src="assets/svg/fleur.svg" alt="">
-          <img class="deco deco--fleche riso" src="assets/svg/fleche-droite.svg" alt="">
+          <img class="deco deco--logo" src="assets/svg/logo-riso.svg" alt="">
+          <img class="perso" src="assets/svg/personnage-riso.svg" alt="">
+          <img class="deco deco--etoiles" src="assets/svg/etoiles-riso.svg" alt="">
+          <img class="deco deco--fleur" src="assets/svg/fleur-riso.svg" alt="">
+          <img class="deco deco--fleche" src="assets/svg/fleche-droite-riso.svg" alt="">
         </div>
       </div>
       <div class="a-textes">
@@ -62,9 +62,16 @@
   const deco = { e: $(".deco--etoiles"), f: $(".deco--fleur"), a: $(".deco--fleche"), l: $(".deco--logo") };
   const sections = $$(".a-bloc");
   let lisse = 0, courant = 0;
-  (function boucle() {
+  let actif = false;
+  const lancer = () => { if (!actif) { actif = true; requestAnimationFrame(boucle); } };
+  addEventListener("scroll", lancer, { passive: true });
+  addEventListener("resize", lancer);
+  lancer();
+  function boucle() {
     const h = document.documentElement.scrollHeight - innerHeight;
-    lisse += ((h > 0 ? scrollY / h : 0) - lisse) * 0.1;
+    const vise = h > 0 ? scrollY / h : 0;
+    lisse += (vise - lisse) * 0.1;
+    if (Math.abs(vise - lisse) < 0.0002) lisse = vise;
     const t = lisse * Math.PI * 4;
     perso.style.transform = `rotate(${Math.sin(t) * 6}deg) translateY(${Math.sin(t * 2) * 10}px)`;
     deco.e.style.transform = `rotate(${lisse * 540}deg) scale(${0.8 + Math.sin(t) * 0.2})`;
@@ -79,6 +86,7 @@
       bulle.style.opacity = 0;
       setTimeout(() => { bulle.textContent = blocs[idx].bulle; bulle.style.opacity = 1; }, 200);
     }
-    requestAnimationFrame(boucle);
-  })();
+    if (lisse !== vise) requestAnimationFrame(boucle);
+    else actif = false;
+  }
 })();

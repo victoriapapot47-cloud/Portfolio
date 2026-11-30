@@ -40,21 +40,6 @@
   document.body.insertAdjacentHTML(
     "afterbegin",
     `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-      <filter id="riso" x="-5%" y="-5%" width="110%" height="110%">
-        <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"/>
-        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.5" result="trous"/>
-        <feComposite in="SourceGraphic" in2="trous" operator="in"/>
-      </filter>
-      <filter id="riso-doux" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="9" result="n"/>
-        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.9" result="trous"/>
-        <feComposite in="SourceGraphic" in2="trous" operator="in"/>
-      </filter>
-      <filter id="riso-blanc" x="-5%" y="-5%" width="110%" height="110%">
-        <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="5" result="n"/>
-        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.9" result="trous"/>
-        <feComposite in="SourceGraphic" in2="trous" operator="in"/>
-      </filter>
       <filter id="tremble" x="-10%" y="-10%" width="120%" height="120%">
         <feTurbulence id="tremble-bruit" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1"/>
         <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/>
@@ -67,17 +52,16 @@
 
   // Les contours « tremblent » comme une animation image par image (fait main)
   const bruit = $("#tremble-bruit");
-  if (!reduit) {
-    let s = 1;
-    setInterval(() => bruit.setAttribute("seed", (s = (s % 6) + 1)), 140);
-  }
+  let s = 1;
+  if (!reduit)
+    setInterval(() => document.body.classList.contains("menu-ouvert") && bruit.setAttribute("seed", (s = (s % 6) + 1)), 140);
 
   /* ---------- Logo central cliquable + marque + menu ---------- */
   document.body.insertAdjacentHTML(
     "beforeend",
     `<a class="marque etiquette" href="index.html">${D.nom}</a>
     <a class="logo-central" href="index.html" aria-label="Retour à l'accueil" data-curseur="accueil">
-      <img src="${A}logo.svg" alt="" class="riso-doux">
+      <img src="${A}logo-riso.svg" alt="">
       <span class="logo-central__bulle">accueil !</span>
     </a>
     <button class="bouton-menu" aria-expanded="false" aria-controls="menu">menu</button>
@@ -243,8 +227,8 @@
     const clair = fond !== "blanc";
     const coul = clair ? "var(--blanc)" : "var(--bleu)";
     const r = alea([...projet.slug].reduce((a, c) => a + c.charCodeAt(0), 0) * 31 + variante * 977 + 1);
-    const img = (src, style, cls = "riso") =>
-      `<img src="${A}${src}" alt="" class="${cls}" style="position:absolute;${style};${clair && src !== "personnage.svg" ? "filter:url(#riso-blanc) brightness(0) invert(1)" : ""}">`;
+    const img = (src, style) =>
+      `<img src="${A}${src.replace(".svg", clair && src !== "personnage.svg" ? "-blanc.svg" : "-riso.svg")}" alt="" decoding="async" style="position:absolute;${style}">`;
     let contenu = "";
     const m = projet.motif;
     if (m === "fleur") {
@@ -262,7 +246,7 @@
       contenu += img("logo.svg", `width:${130 + r() * 40}%;left:${-35 - r() * 20}%;top:${25 + r() * 25}%;transform:rotate(${-90 + r() * 30}deg)`);
       contenu += img("fleur.svg", `width:18%;right:8%;top:8%`);
     } else {
-      contenu += `<span style="position:absolute;width:78%;aspect-ratio:1;left:11%;top:16%;border-radius:50%;background:${clair ? "var(--blanc)" : "var(--bleu)"};filter:url(#riso-doux)"></span>`;
+      contenu += `<span style="position:absolute;width:78%;aspect-ratio:1;left:11%;top:16%;border-radius:50%;background:${clair ? "var(--blanc)" : "var(--bleu)"}"></span>`;
       contenu += img("personnage.svg", `width:46%;left:27%;top:14%;transform:rotate(${r() * 16 - 8}deg)`);
       contenu += img("etoiles.svg", `width:26%;right:6%;top:6%`);
     }
@@ -275,8 +259,11 @@
   const rideau = $(".rideau");
   if (sessionStorage.getItem("rideau")) {
     sessionStorage.removeItem("rideau");
-    rideau.style.transform = "translateY(0)";
-    requestAnimationFrame(() => requestAnimationFrame(() => rideau.classList.add("part")));
+    rideau.classList.add("couvre");
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      rideau.classList.remove("couvre");
+      rideau.classList.add("part");
+    }));
   }
   window.allerA = (href) => {
     sessionStorage.setItem("rideau", 1);
@@ -298,7 +285,13 @@
     e.preventDefault();
     allerA(a.href);
   });
-  addEventListener("pageshow", (e) => e.persisted && rideau.classList.remove("monte"));
+  // Retour arrière (cache du navigateur) : on nettoie rideau et cartes agrandies
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    rideau.classList.remove("monte", "couvre");
+    document.querySelectorAll(".agrandi").forEach((el) => el.remove());
+    sessionStorage.removeItem("rideau");
+  });
 
   /* ---------- Preloader (accueil) ---------- */
   window.lancerPreloader = (fini) => {
@@ -312,7 +305,7 @@
         <svg class="preloader__fond" viewBox="0 0 100 112" preserveAspectRatio="none"><path d="M0,0H100V100Q50,100,0,100Z"/></svg>
         <div class="preloader__contenu">
           <span class="preloader__nom etiquette">${D.nom} — portfolio</span>
-          <img class="preloader__fleur" src="${A}fleur.svg" alt="" style="filter:url(#riso-blanc) brightness(0) invert(1)">
+          <img class="preloader__fleur" src="${A}fleur-blanc.svg" alt="">
           <span class="preloader__mot">ça arrive, promis…</span>
           <span class="preloader__compteur">0</span>
         </div>

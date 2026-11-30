@@ -61,7 +61,7 @@
       </div>
       <a class="p-suivant" href="projet.html?p=${suivant.slug}" data-curseur="suivant">
         <span><span class="main" style="font-size:28px">projet suivant</span><span class="titre-xl" style="display:block">${suivant.titre}</span></span>
-        <img src="assets/svg/fleche-droite.svg" alt="" class="riso">
+        <img src="assets/svg/fleche-droite-riso.svg" alt="">
       </a>
     </section>
     ${piedDePage()}`;

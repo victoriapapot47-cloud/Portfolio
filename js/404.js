@@ -5,8 +5,8 @@
   $("#contenu").innerHTML = `
     <section class="perdu">
       <div>
-        <div class="perdu__chiffres" aria-label="404">4<img src="assets/svg/fleur.svg" alt="" class="riso" data-tourne>4</div>
-        <img class="perdu__perso riso" src="assets/svg/personnage.svg" alt="">
+        <div class="perdu__chiffres" aria-label="404">4<img src="assets/svg/fleur-riso.svg" alt="" data-tourne>4</div>
+        <img class="perdu__perso" src="assets/svg/personnage-riso.svg" alt="">
         <span class="main">oups… cette page s'est envolée avec le vent.</span>
         <a class="bouton" href="index.html"><img src="assets/svg/fleche-gauche.svg" alt="">retour à l'accueil</a>
       </div>
@@ -16,8 +16,8 @@
   const zone = $(".perdu");
   const elems = Array.from({ length: 9 }, (_, i) => {
     const img = document.createElement("img");
-    img.src = `assets/svg/${["fleche-droite", "fleche-gauche", "etoiles"][i % 3]}.svg`;
-    img.className = "perdu__vole riso";
+    img.src = `assets/svg/${["fleche-droite", "fleche-gauche", "etoiles"][i % 3]}-riso.svg`;
+    img.className = "perdu__vole";
     img.alt = "";
     zone.append(img);
     return { img, x: Math.random() * innerWidth, y: Math.random() * innerHeight, vx: (Math.random() - 0.5) * 1.2, vy: (Math.random() - 0.5) * 1.2, r: Math.random() * 360 };
