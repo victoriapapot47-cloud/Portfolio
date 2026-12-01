@@ -1212,3 +1212,8 @@ body { background: var(--papier), var(--rose); }
 .p-citation { margin: 20vh var(--gouttiere) 4vh; padding: 40px; border: 2px solid var(--bleu); background: var(--papier), var(--jaune); }
 .a-scene { overflow: hidden; }
 .p-couverture.a-pinceau { position: absolute; }
+
+/* Bouton menu : bleu par défaut, jaune sur les fonds bleus (le jaune sur bleu, c'est parfait) */
+.bouton-menu { background: var(--bleu); color: var(--rose); box-shadow: 0 0 0 3px var(--rose), 3px 5px 0 3px var(--bleu); }
+.sur-fonce .bouton-menu { background: var(--jaune); color: var(--bleu); box-shadow: 0 0 0 3px var(--bleu), 3px 5px 0 3px var(--jaune); }
+.menu-ouvert .bouton-menu { background: var(--jaune); color: var(--bleu); box-shadow: 0 0 0 3px var(--bleu); }

@@ -43,7 +43,7 @@
         requestAnimationFrame(() => Object.assign(clone.style, { left: 0, top: 0, width: "100vw", height: "100vh", borderRadius: 0 }))
       );
       sessionStorage.setItem("agrandi", c.dataset.slug);
-      setTimeout(() => (location.href = c.href), 950);
+      setTimeout(() => naviguer(c.href, { avecRideau: false }), 950);
     })
   );
 

@@ -261,34 +261,105 @@
       rideau.classList.add("part");
     }));
   }
-  window.allerA = (href) => {
-    window.SON?.whoosh();
-    sessionStorage.setItem("rideau", 1);
-    rideau.classList.remove("part");
-    rideau.classList.add("monte");
-    setTimeout(() => (location.href = href), 650);
+  /* ---------- Navigation sans rechargement ----------
+     Pour que la musique continue d'une page à l'autre, on ne recharge
+     plus la page : on va chercher la page suivante, on remplace le
+     contenu (<main>) et on relance son script. Le curseur, les bandes,
+     le menu et le son restent en place. */
+  const SOCLE = ["data.js", "logo.js", "son.js", "main.js"];
+  const cle = (u) => {
+    const url = new URL(u, location.href);
+    return url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") + url.search;
   };
+  let ecouteursPage = [], chargement = false;
+
+  // pendant l'exécution du script d'une page, on note ses écouteurs globaux
+  // pour pouvoir les retirer quand on quitte la page
+  function enregistrerEcouteurs(actif) {
+    [window, document].forEach((cible) => {
+      if (actif) {
+        cible.__ajout = cible.addEventListener;
+        cible.addEventListener = function (type, fn, opts) {
+          ecouteursPage.push([cible, type, fn, opts]);
+          return cible.__ajout.call(cible, type, fn, opts);
+        };
+      } else if (cible.__ajout) {
+        cible.addEventListener = cible.__ajout;
+        delete cible.__ajout;
+      }
+    });
+  }
+  function lancerScript(src) {
+    return new Promise((ok) => {
+      const sc = document.createElement("script");
+      sc.src = src;
+      enregistrerEcouteurs(true);
+      sc.onload = sc.onerror = () => { enregistrerEcouteurs(false); ok(); };
+      document.body.append(sc);
+    });
+  }
+
+  window.naviguer = async (href, { historique = true, avecRideau = true } = {}) => {
+    if (chargement) return;
+    chargement = true;
+    const url = new URL(href, location.href);
+    if (avecRideau) {
+      window.SON?.whoosh();
+      rideau.classList.remove("part", "couvre");
+      rideau.classList.add("monte");
+    }
+    try {
+      const [rep] = await Promise.all([fetch(url.href), new Promise((r) => setTimeout(r, avecRideau ? 650 : 0))]);
+      if (!rep.ok) throw new Error(rep.status);
+      const doc = new DOMParser().parseFromString(await rep.text(), "text/html");
+      const nouveau = doc.querySelector("main");
+      if (!nouveau) throw new Error("pas de main");
+      // on quitte l'ancienne page
+      ecouteursPage.forEach(([c, t, f, o]) => c.removeEventListener(t, f, o));
+      ecouteursPage = [];
+      basculerMenu(false);
+      document.body.classList.remove("sur-fonce", "is-loading");
+      $$("body > script").forEach((sc) => !SOCLE.some((n) => sc.src.endsWith("js/" + n)) && sc.remove());
+      $$(".agrandi").forEach((el) => sessionStorage.getItem("agrandi") ? null : el.remove());
+      $("main").replaceWith(document.importNode(nouveau, true));
+      document.title = doc.title;
+      document.body.dataset.page = doc.body.dataset.page || "";
+      const finale = new URL(rep.url || url.href);
+      finale.hash = url.hash;
+      if (historique) history.pushState({}, "", finale.pathname + finale.search + finale.hash);
+      scrollTo(0, 0);
+      // on relance le script propre à la page
+      const scripts = [...doc.querySelectorAll("body > script[src]")]
+        .map((sc) => sc.getAttribute("src"))
+        .filter((src) => !SOCLE.some((n) => src.endsWith(n)));
+      for (const src of scripts) await lancerScript(src);
+      $$(".agrandi").forEach((el, i, l) => i < l.length - 1 && el.remove());
+      if (url.hash) requestAnimationFrame(() => $(url.hash)?.scrollIntoView());
+      rideau.classList.remove("monte");
+      rideau.classList.add("part");
+    } catch (err) {
+      location.href = url.href; // en cas de souci, navigation classique
+    }
+    chargement = false;
+  };
+  window.allerA = (href) => naviguer(href);
+
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[href]");
-    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || a.target) return;
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target || a.hasAttribute("download")) return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin || a.href.startsWith("mailto:")) return;
-    if (url.pathname === location.pathname && url.hash) {
-      e.preventDefault();
+    e.preventDefault();
+    if (cle(url.href) === cle(location.href) && url.hash) {
       basculerMenu(false);
       $(url.hash)?.scrollIntoView({ behavior: reduit ? "auto" : "smooth" });
       return;
     }
-    e.preventDefault();
-    allerA(a.href);
+    naviguer(url.href);
   });
-  // Retour arrière (cache du navigateur) : on nettoie rideau et cartes agrandies
-  addEventListener("pageshow", (e) => {
-    if (!e.persisted) return;
-    rideau.classList.remove("monte", "couvre");
-    document.querySelectorAll(".agrandi").forEach((el) => el.remove());
-    sessionStorage.removeItem("rideau");
-  });
+  // boutons précédent / suivant du navigateur
+  history.replaceState({}, "", location.href);
+  addEventListener("popstate", () => naviguer(location.href, { historique: false }));
 
   /* ---------- Preloader (accueil) ---------- */
   window.lancerPreloader = (fini) => {

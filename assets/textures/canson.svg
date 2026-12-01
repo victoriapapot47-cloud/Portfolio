@@ -6,8 +6,8 @@
     <feDiffuseLighting in="relief" lighting-color="#fff" surfaceScale="1.6" diffuseConstant="1" result="lumiere">
       <feDistantLight azimuth="235" elevation="58"/>
     </feDiffuseLighting>
-    <feColorMatrix in="lumiere" type="matrix" values="0 0 0 0 0.05  0 0 0 0 0  0 0 0 0 0.2  -1.1 0 0 0 0.93" result="ombres"/>
-    <feColorMatrix in="lumiere" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.1 0 0 0 -0.95" result="lumieres"/>
+    <feColorMatrix in="lumiere" type="matrix" values="0 0 0 0 0.05  0 0 0 0 0  0 0 0 0 0.2  -0.44 0 0 0 0.372" result="ombres"/>
+    <feColorMatrix in="lumiere" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.44 0 0 0 -0.38" result="lumieres"/>
     <feMerge><feMergeNode in="ombres"/><feMergeNode in="lumieres"/></feMerge>
   </filter>
   <rect width="400" height="400" filter="url(#c)"/>

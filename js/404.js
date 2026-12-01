@@ -28,6 +28,7 @@
   addEventListener("pointermove", (e) => ((mx = e.clientX), (my = e.clientY)));
   const fleur = $("[data-tourne]");
   (function boucle(t) {
+    if (!zone.isConnected) return; // on a quitté la page
     elems.forEach((o) => {
       const dx = o.x - mx, dy = o.y - my, d = Math.hypot(dx, dy);
       if (d < 160) { o.vx += (dx / d) * 0.6; o.vy += (dy / d) * 0.6; }
