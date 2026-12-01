@@ -1210,10 +1210,24 @@ body { background: var(--papier), var(--rose); }
 .p-intro__texte { padding: clamp(20px, 3vw, 44px); border: 2px solid var(--bleu); box-shadow: 6px 8px 0 var(--bleu); }
 .p-bloc__entete > * { padding: 14px 20px; }
 .p-citation { margin: 20vh var(--gouttiere) 4vh; padding: 40px; border: 2px solid var(--bleu); background: var(--papier), var(--jaune); }
-.a-scene { overflow: hidden; }
+.a-scene { overflow: clip; }
 .p-couverture.a-pinceau { position: absolute; }
 
 /* Bouton menu : bleu par défaut, jaune sur les fonds bleus (le jaune sur bleu, c'est parfait) */
 .bouton-menu { background: var(--bleu); color: var(--rose); box-shadow: 0 0 0 3px var(--rose), 3px 5px 0 3px var(--bleu); }
 .sur-fonce .bouton-menu { background: var(--jaune); color: var(--bleu); box-shadow: 0 0 0 3px var(--bleu), 3px 5px 0 3px var(--jaune); }
 .menu-ouvert .bouton-menu { background: var(--jaune); color: var(--bleu); box-shadow: 0 0 0 3px var(--bleu); }
+
+/* ---------- Textes posés directement sur la page (plus d'encadrés) ----------
+   La grande ligne passe en bleu clair : le texte bleu reste lisible par-dessus. */
+.ligne-scroll path { stroke: var(--ciel); }
+.p-intro__texte, .p-bloc__entete > *, .p-citation,
+.a-bloc > .apparait, .a-bloc > h2, .a-bloc .num {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.p-intro__texte, .p-bloc__entete > * { padding: 0; }
+.p-citation { margin: 0; padding: 20vh var(--gouttiere) 4vh; }
+.a-bloc > .apparait, .a-bloc > h2, .a-bloc .num { padding: 0; }
