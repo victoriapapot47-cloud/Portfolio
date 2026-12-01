@@ -1,6 +1,7 @@
 /* ==========================================================
-   PAGE PROJET (réf. 4 : mise en page / réf. 9 : progression
-   cliquable sur le côté / réf. 12 : arrivée agrandie)
+   PAGE PROJET (réf. 4 : mise en page La Boîte à Slides /
+   réf. 8 : annotations manuscrites / réf. 9 : avancement
+   cliquable dans la bande de droite / réf. 12 : arrivée agrandie)
    ========================================================== */
 (() => {
   const D = window.PORTFOLIO;
@@ -8,93 +9,90 @@
   const i = Math.max(0, D.projets.findIndex((p) => p.slug === slug));
   const p = D.projets[i];
   const suivant = D.projets[(i + 1) % D.projets.length];
-  const autres = D.projets.filter((x) => x !== p).slice(0, 3);
+  const autres = D.projets.filter((x) => x !== p).slice(0, 2);
   const S = D.sectionsProjet;
   document.title = `${p.titre} — ${D.nom}`;
 
   const lorem =
     "Texte à venir : explique ici la demande, ta démarche, tes choix graphiques et ce que tu as appris. Deux ou trois phrases suffisent par étape, les images parlent pour toi.";
-  const grilles = ["p-images--1", "p-images--2", "p-images--3", "p-images--decale", "p-images--1"];
-  const nbImages = [1, 2, 3, 3, 1];
+  const grilles = ["p-images--carte", "p-images--2", "p-images--1", "p-images--decale", "p-images--1"];
+  const nbImages = [1, 2, 1, 3, 1];
 
   $("#contenu").innerHTML = `
-    <header class="p-hero">
-      <a class="p-hero__retour" href="index.html#projets"><img src="assets/svg/fleche-gauche.svg" alt="">retour aux projets</a>
-      <span class="p-hero__type">${p.type}</span>
-      <h1 class="titre-xxl"><span class="ligne"><span>${p.titre}</span></span></h1>
-      <div class="p-hero__grille apparait">
-        <div><span class="etiquette">Année</span><p>${p.annee}</p></div>
-        <div><span class="etiquette">Contexte</span><p>${p.contexte}</p></div>
-        <div><span class="etiquette">Outils</span><p>${p.outils}</p></div>
-        <div><span class="etiquette">En bref</span><p>${p.resume}</p></div>
+    <header class="p-hero" id="haut" data-section="${p.titre}">
+      <div class="p-hero__fond" aria-hidden="true">${visuel(p, 0, false)}</div>
+      <div class="p-couverture">${visuel(p, 0)}</div>
+      <div class="p-hero__texte">
+        <nav class="p-fil" aria-label="Fil d'Ariane">
+          <a href="index.html">accueil</a><span>›</span><a href="index.html#projets">projets</a><span>›</span><b>${p.titre}</b>
+        </nav>
+        <h1 class="p-hero__titre"><span class="ligne"><span>${p.titre}</span></span></h1>
+        <span class="p-tag">${p.type} · ${p.annee}</span>
       </div>
+      <span class="main p-hero__note">(scrolle pour les détails)</span>
     </header>
-    <div class="p-couverture">${visuel(p, 0)}</div>
+
+    <section class="p-intro" id="intro" data-section="En bref">
+      <div class="p-intro__texte apparait">
+        <span class="main note">(détails)</span>
+        <h2 class="titre-l">${p.resume}</h2>
+        <dl class="p-infos">
+          <div><dt class="etiquette">Année</dt><dd>${p.annee}</dd></div>
+          <div><dt class="etiquette">Contexte</dt><dd>${p.contexte}</dd></div>
+          <div><dt class="etiquette">Outils</dt><dd>${p.outils}</dd></div>
+          <div><dt class="etiquette">Discipline</dt><dd>${p.type}</dd></div>
+        </dl>
+      </div>
+    </section>
 
     ${S.map(
       (s, k) => `
-      <section class="p-bloc" id="${s.id}" data-etape="${s.titre}">
+      <section class="p-bloc" id="${s.id}" data-section="${s.titre}">
         <div class="p-bloc__entete">
-          <h2 class="titre-l"><span class="num">étape 0${k + 1}</span><span class="ligne"><span>${s.titre}</span></span></h2>
-          <p class="texte apparait">${k === 0 ? p.resume + " " : ""}${lorem}</p>
+          <h2 class="titre-l"><span class="main num">(étape 0${k + 1})</span><span class="ligne"><span>${s.titre}</span></span></h2>
+          <p class="texte apparait">${lorem}</p>
         </div>
         <div class="p-images ${grilles[k]}">
           ${Array.from({ length: nbImages[k] }, (_, j) => `<div class="apparait">${visuel(p, k + j + 1)}</div>`).join("")}
         </div>
       </section>
-      ${k === 2 ? `<blockquote class="p-citation apparait">« Une phrase forte sur l'intention du projet. »<span class="main">— une note manuscrite pour l'humain derrière</span></blockquote>` : ""}`
+      ${k === 2 ? `<blockquote class="p-citation apparait">« Une phrase forte sur l'intention du projet. »<span class="main">(une note manuscrite pour l'humain derrière)</span></blockquote>` : ""}`
     ).join("")}
 
-    <section class="p-suite" id="autres">
-      <span class="main" style="font-size:30px">tu veux voir autre chose ?</span>
-      <h2 class="titre-xl"><span class="ligne"><span>Autres <span class="italique">projets</span></span></span></h2>
+    <section class="p-suite" id="autres" data-section="Découvrez aussi">
+      <div class="p-suite__entete">
+        <h2 class="titre-xl"><span class="ligne"><span>Découvrez <i>aussi</i></span></span></h2>
+        <a class="pilule" href="index.html#projets">voir tous les projets <img src="assets/svg/fleche-droite.svg" alt=""></a>
+      </div>
       <div class="p-suite__grille">
         ${autres
           .map(
-            (a, k) => `
-          <a class="carte apparait" href="projet.html?p=${a.slug}" data-curseur="voir" style="--r:${[-2, 1.5, -1][k]}deg">
-            <span class="carte__visuel">${visuel(a)}</span>
-            <span class="carte__infos"><span class="carte__titre">${a.titre}</span><span class="carte__type">${a.type}</span></span>
+            (a) => `
+          <a class="p-mini apparait" href="projet.html?p=${a.slug}" data-curseur="${a.titre} — voir">
+            <span class="p-mini__visuel">${visuel(a, 0, false)}</span>
+            <span class="p-mini__legende"><b>${a.titre}</b><span>${a.type}</span></span>
           </a>`
           )
           .join("")}
       </div>
-      <a class="p-suivant" href="projet.html?p=${suivant.slug}" data-curseur="suivant">
-        <span><span class="main" style="font-size:28px">projet suivant</span><span class="titre-xl" style="display:block">${suivant.titre}</span></span>
+      <a class="p-suivant" href="projet.html?p=${suivant.slug}" data-curseur="${suivant.titre} — suivant">
+        <span><span class="main">(projet suivant)</span><span class="titre-xl" style="display:block">${suivant.titre}</span></span>
         <img src="assets/svg/fleche-droite-riso.svg" alt="">
       </a>
     </section>
+
+    <section class="p-appel" id="contact" data-section="Contact" data-fonce>
+      <span class="main">(un projet en tête ?)</span>
+      <h2 class="titre-xl"><span class="ligne"><span>Prête à créer</span></span><span class="ligne"><span><i>ensemble ?</i></span></span></h2>
+      <a class="pilule pilule--blanche" href="mailto:${D.email}" data-curseur="écrire">contacte-moi <img src="assets/svg/fleche-droite.svg" alt=""></a>
+    </section>
     ${piedDePage()}`;
 
-  /* ---------- Progression latérale cliquable ---------- */
-  const prog = document.createElement("nav");
-  prog.className = "progression";
-  prog.setAttribute("aria-label", "Étapes du projet");
-  prog.innerHTML = `<div class="progression__barre"><i></i></div><ol>${S.map((s) => `<li><a href="#${s.id}">${s.titre}</a></li>`).join("")}<li><a href="#autres">Autres projets</a></li></ol>`;
-  document.body.append(prog);
-  const barre = $(".progression__barre i"), liens = $$("a", prog);
-  const blocs = [...S.map((s) => $("#" + s.id)), $("#autres")];
-  const titre = document.createElement("div");
-  titre.className = "titre-cote";
-  titre.innerHTML = `<span>${p.titre}</span>`;
-  document.body.append(titre);
-
-  const maj = () => {
-    const h = document.documentElement.scrollHeight - innerHeight;
-    barre.style.setProperty("--p", h > 0 ? scrollY / h : 0);
-    let idx = -1;
-    blocs.forEach((b, k) => b.getBoundingClientRect().top < innerHeight * 0.5 && (idx = k));
-    liens.forEach((l, k) => l.classList.toggle("actif", k === idx));
-    const t = idx < 0 ? p.titre : idx < S.length ? S[idx].titre : "à suivre";
-    if (titre.firstChild.textContent !== t) titre.firstChild.textContent = t;
-  };
-  addEventListener("scroll", maj, { passive: true });
-  maj();
-
+  construireNavCote();
   preparerRoule();
   observerRevelations();
 
-  /* ---------- Arrivée depuis une carte agrandie ---------- */
+  /* ---------- Arrivée depuis une carte agrandie (réf. 12) ---------- */
   if (sessionStorage.getItem("agrandi") === p.slug) {
     sessionStorage.removeItem("agrandi");
     const couv = $(".p-couverture");
@@ -107,8 +105,11 @@
     setTimeout(() => {
       const r = couv.getBoundingClientRect();
       clone.style.transition = "";
-      Object.assign(clone.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: "6px" });
-      setTimeout(() => { couv.style.visibility = ""; clone.remove(); }, 950);
+      Object.assign(clone.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: "18px" });
+      setTimeout(() => {
+        couv.style.visibility = "";
+        clone.hidden = true;
+      }, 950);
     }, 200);
   }
 })();

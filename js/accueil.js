@@ -14,7 +14,7 @@
   piste.innerHTML = projets
     .map(
       (p, i) => `
-      <a class="carte" href="projet.html?p=${p.slug}" data-slug="${p.slug}" data-curseur="voir le projet"
+      <a class="carte" href="projet.html?p=${p.slug}" data-slug="${p.slug}" data-curseur="${p.titre} — voir"
          style="--r:${[-3, 2.5, -1.5, 3, -2.5, 1.5][i % 6]}deg">
         <span class="carte__num">0${i + 1}</span>
         <span class="carte__visuel">${visuel(p)}</span>
@@ -63,12 +63,19 @@
   const mots = $$(".mot", m);
 
   /* ---------- Boucle de scroll ---------- */
-  const section = $(".projets"), rond = $(".rond-texte"), cpt = $(".cpt-actuel"), fleur = $("[data-tourne]");
+  const section = $(".projets"), roue = $(".projets__roue svg"), forme = $(".roue__forme"), vague = $(".projets__vague path"), cpt = $(".cpt-actuel"), fleur = $("[data-tourne]");
   const cartes = $$(".carte");
   let cible = 0, lisse = 0;
 
   // Mesures mises en cache (relues seulement au redimensionnement)
-  let course = 0, centres = [], dernierCpt = -1, dernierN = -1, actif = false;
+  let course = 0, centres = [], dernierCpt = -1, dernierN = -1, dernierCotes = 0, actif = false;
+  const polygone = (n) =>
+    Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+      return `${i ? "L" : "M"}${(Math.cos(a) * 100).toFixed(2)},${(Math.sin(a) * 100).toFixed(2)}`;
+    }).join("") + "Z";
+  // ligne ondulée (dessinée une fois, puis translatée)
+  vague.setAttribute("d", Array.from({ length: 34 }, (_, i) => `${i ? "" : "M0,10"}q20,${i % 2 ? 9 : -9} 40,0`).join(""));
   function mesurerLayout() {
     course = piste.scrollWidth - innerWidth;
     centres = cartes.map((c) => c.offsetLeft + c.offsetWidth / 2);
@@ -91,7 +98,16 @@
     if (Math.abs(cible - lisse) < 0.0002) lisse = cible;
     const x = SENS === 1 ? -lisse * course : -(1 - lisse) * course;
     piste.style.transform = `translate3d(${x}px, -46%, 0)`;
-    rond.setAttribute("transform", `rotate(${lisse * 360 * SENS} 500 500)`);
+    // Le rond roule sur la ligne (réf. 1) : rotation = distance parcourue / rayon,
+    // et il passe d'un octogone à un cercle au fil de la sélection
+    const rayon = roue.getBoundingClientRect().width / 2 || 80;
+    roue.style.transform = `rotate(${((-x / rayon) * 180) / Math.PI}deg)`;
+    const cotes = Math.round(8 + lisse * lisse * 56);
+    if (cotes !== dernierCotes) {
+      dernierCotes = cotes;
+      forme.setAttribute("d", polygone(cotes));
+    }
+    vague.parentNode.style.transform = `translateX(${(x % 80) - 80}px)`;
 
     // ondulation légère des cartes autour du centre + carte active
     let meilleur = 0, dist = Infinity;

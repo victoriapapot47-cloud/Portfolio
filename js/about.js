@@ -28,6 +28,7 @@
 
   $("#contenu").innerHTML = `
     <div class="a-scene">
+      <svg class="a-ligne" aria-hidden="true"><path/></svg>
       <div class="a-illu" aria-hidden="true">
         <div class="a-illu__cadre">
           <span class="a-illu__bulle">${blocs[0].bulle}</span>
@@ -39,12 +40,13 @@
         </div>
       </div>
       <div class="a-textes">
-        <h1 class="titre-xxl" style="margin-bottom:10vh"><span class="ligne"><span>À propos</span></span><span class="ligne"><span class="italique">de moi.</span></span></h1>
+        <span class="main note">(à propos)</span>
+        <h1 class="titre-xxl" style="margin-bottom:10vh"><span class="ligne"><span>Qui se cache</span></span><span class="ligne"><span><i>derrière ?</i></span></span></h1>
         ${blocs
           .map(
             (b, k) => `
           <section class="a-bloc" id="${b.id}" data-section="${b.titre}">
-            <span class="num">0${k + 1}</span>
+            <span class="num main">(0${k + 1})</span>
             <h2 class="titre-l"><span class="ligne"><span>${b.titre}</span></span></h2>
             <div class="apparait">${b.html}</div>
           </section>`
@@ -57,6 +59,28 @@
   preparerRoule();
   observerRevelations();
   construireNavCote();
+
+  const scene = $(".a-scene"), ligneSvg = $(".a-ligne"), ligne = $(".a-ligne path");
+  let longueur = 1;
+  function tracerLigne() {
+    const w = scene.offsetWidth, h = scene.offsetHeight;
+    ligneSvg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    // une grande ligne qui serpente de gauche à droite, section après section
+    const n = 7, pas = h / n;
+    let d = `M${w * 0.62},-40`;
+    for (let k = 0; k < n; k++) {
+      const y0 = k * pas, y1 = (k + 1) * pas;
+      const gauche = k % 2 === 0;
+      d += ` C${gauche ? w * 1.05 : -w * 0.05},${y0 + pas * 0.25} ${gauche ? -w * 0.05 : w * 1.05},${y1 - pas * 0.35} ${gauche ? w * 0.28 : w * 0.7},${y1}`;
+    }
+    ligne.setAttribute("d", d);
+    longueur = ligne.getTotalLength();
+    ligne.style.strokeDasharray = longueur;
+  }
+  tracerLigne();
+  addEventListener("resize", tracerLigne);
+  addEventListener("load", tracerLigne);
+  document.fonts.ready.then(tracerLigne);
 
   const perso = $(".a-illu .perso"), bulle = $(".a-illu__bulle");
   const deco = { e: $(".deco--etoiles"), f: $(".deco--fleur"), a: $(".deco--fleche"), l: $(".deco--logo") };
@@ -73,6 +97,7 @@
     lisse += (vise - lisse) * 0.1;
     if (Math.abs(vise - lisse) < 0.0002) lisse = vise;
     const t = lisse * Math.PI * 4;
+    ligne.style.strokeDashoffset = longueur * (1 - Math.min(1, lisse * 1.08));
     perso.style.transform = `rotate(${Math.sin(t) * 6}deg) translateY(${Math.sin(t * 2) * 10}px)`;
     deco.e.style.transform = `rotate(${lisse * 540}deg) scale(${0.8 + Math.sin(t) * 0.2})`;
     deco.f.style.transform = `rotate(${-lisse * 720}deg) translateY(${Math.cos(t) * 30}px)`;

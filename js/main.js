@@ -46,6 +46,7 @@
       </filter>
     </svg>
     <div class="fibres" aria-hidden="true"></div>
+    <div class="poussiere" aria-hidden="true"></div>
     <div class="grain" aria-hidden="true"></div>
     <div class="rideau" aria-hidden="true"></div>`
   );
@@ -59,10 +60,26 @@
   /* ---------- Logo central cliquable + marque + menu ---------- */
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<a class="marque etiquette" href="index.html">${D.nom}</a>
+    `<aside class="bande bande--gauche" aria-hidden="true">
+      <a href="index.html" class="bande__texte" tabindex="-1">${D.nom} <i>✦</i> designer graphique <i>✦</i> portfolio ${new Date().getFullYear()}</a>
+    </aside>
+    <aside class="bande bande--droite">
+      <nav class="bande__nav" aria-label="Sections de la page"></nav>
+      <span class="bande__barre"><i></i></span>
+    </aside>
     <a class="logo-central" href="index.html" aria-label="Retour à l'accueil" data-curseur="accueil">
-      <img src="${A}logo-riso.svg" alt="">
-      <span class="logo-central__bulle">accueil !</span>
+      <svg class="logo-anime" viewBox="${window.LOGO.vb}" aria-hidden="true">
+        <defs><filter id="logo-riso" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.6" result="t"/><feComposite in="SourceGraphic" in2="t" operator="in"/></filter></defs>
+        <g filter="url(#logo-riso)">${window.LOGO.petales
+          .map((d, i) => {
+            const [cx, cy] = window.LOGO.centres[i];
+            const [w, h] = window.LOGO.vb.split(" ").slice(2).map(Number);
+            const dx = ((cx - w / 2) / w) * 60, dy = ((cy - h / 2) / h) * 60;
+            return `<path d="${d}" style="--i:${i};--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;transform-origin:${cx}px ${cy}px"/>`;
+          })
+          .join("")}</g>
+      </svg>
+      <span class="logo-central__bulle">(accueil)</span>
     </a>
     <button class="bouton-menu" aria-expanded="false" aria-controls="menu">menu</button>
     <nav class="menu" id="menu" aria-label="Menu principal">
@@ -91,8 +108,7 @@
     </nav>
     <div class="curseur cache" aria-hidden="true">
       <div class="curseur__fleur">${svgForme("fleur")}</div>
-      <div class="curseur__point"></div>
-      <div class="curseur__label"></div>
+      <div class="curseur__pastille"><span class="curseur__label"></span></div>
     </div>`
   );
 
@@ -149,11 +165,13 @@
     document.addEventListener("pointerleave", () => curseur.classList.add("cache"));
     addEventListener("pointerdown", () => curseur.classList.add("appui"));
     addEventListener("pointerup", () => curseur.classList.remove("appui"));
-    const point = $(".curseur__point");
+    let vx = 0;
     (function boucle() {
-      cx += (mx - cx) * 0.16; cy += (my - cy) * 0.16;
-      curseur.style.transform = `translate(${cx}px, ${cy}px)`;
-      point.style.translate = `${mx - cx}px ${my - cy}px`;
+      const ax = (mx - cx) * 0.22, ay = (my - cy) * 0.22;
+      cx += ax; cy += ay;
+      vx += (ax - vx) * 0.2;
+      // la forme penche dans le sens du mouvement, comme un objet qu'on traîne
+      curseur.style.transform = `translate3d(${cx}px, ${cy}px, 0) rotate(${Math.max(-25, Math.min(25, vx * 1.5))}deg)`;
       requestAnimationFrame(boucle);
     })();
   }
@@ -181,38 +199,19 @@
   /* ---------- Navigation latérale (titres sur les côtés) ---------- */
   window.construireNavCote = () => {
     const sections = $$("[data-section]");
-    if (!sections.length || $(".progression")) return;
-    const nav = document.createElement("nav");
-    nav.className = "nav-cote";
-    nav.setAttribute("aria-label", "Sections de la page");
-    nav.innerHTML = sections
-      .map((s, i) => `<a href="#${s.id}"><span class="num">0${i + 1}</span><span>${s.dataset.section}</span></a>`)
-      .join("");
-    const titre = document.createElement("div");
-    titre.className = "titre-cote";
-    titre.innerHTML = `<span>${sections[0].dataset.section}</span>`;
-    document.body.append(nav, titre);
+    const nav = $(".bande__nav"), barre = $(".bande__barre i");
+    nav.innerHTML = sections.map((s, i) => `<a href="#${s.id}"><span>0${i + 1}</span> ${s.dataset.section}</a>`).join("");
     const liens = $$("a", nav);
-    let courant = -1;
+    let courant = -2;
     const maj = () => {
-      const milieu = innerHeight * 0.5;
-      let idx = 0;
-      sections.forEach((s, i) => {
-        const r = s.getBoundingClientRect();
-        const p = Math.min(1, Math.max(0, (milieu - r.top) / r.height));
-        liens[i].style.setProperty("--p", 0.35 + p * 0.65);
-        if (r.top <= milieu) idx = i;
-      });
-      if (idx !== courant) {
-        courant = idx;
-        liens.forEach((l, i) => l.classList.toggle("actif", i === idx));
-        document.body.classList.toggle("sur-fonce", sections[idx].hasAttribute("data-fonce"));
-        titre.classList.add("change");
-        setTimeout(() => {
-          titre.firstChild.textContent = sections[idx].dataset.section;
-          titre.classList.remove("change");
-        }, 250);
-      }
+      const h = document.documentElement.scrollHeight - innerHeight;
+      barre.style.transform = `scaleY(${h > 0 ? scrollY / h : 0})`;
+      let idx = -1;
+      sections.forEach((s, i) => s.getBoundingClientRect().top <= innerHeight * 0.5 && (idx = i));
+      if (idx === courant) return;
+      courant = idx;
+      liens.forEach((l, i) => l.classList.toggle("actif", i === idx));
+      document.body.classList.toggle("sur-fonce", !!sections[idx]?.hasAttribute("data-fonce"));
     };
     addEventListener("scroll", maj, { passive: true });
     addEventListener("resize", maj);
@@ -302,47 +301,43 @@
     document.body.insertAdjacentHTML(
       "beforeend",
       `<div class="preloader" aria-hidden="true">
-        <svg class="preloader__fond" viewBox="0 0 100 112" preserveAspectRatio="none"><path d="M0,0H100V100Q50,100,0,100Z"/></svg>
-        <div class="preloader__contenu">
-          <span class="preloader__nom etiquette">${D.nom} — portfolio</span>
-          <img class="preloader__fleur" src="${A}fleur-blanc.svg" alt="">
-          <span class="preloader__mot">ça arrive, promis…</span>
-          <span class="preloader__compteur">0</span>
+        <div class="preloader__monte"></div>
+        <div class="preloader__centre">
+          <img class="preloader__fleur" src="${A}fleur-riso.svg" alt="">
+          <span class="preloader__nom">${D.nom}</span>
         </div>
+        <span class="preloader__info preloader__info--g">chargement <b class="preloader__pct">0</b>%</span>
+        <span class="preloader__mot">(ça arrive, promis…)</span>
+        <span class="preloader__info preloader__info--d">© ${new Date().getFullYear()} — portfolio</span>
       </div>`
     );
-    const pl = $(".preloader"), cpt = $(".preloader__compteur"), chemin = $(".preloader__fond path");
-    const mots = ["ça arrive, promis…", "j'encre les formes…", "je cale le bleu…", "presque !"];
-    const duree = 2400, t0 = performance.now();
+    const pl = $(".preloader"), pct = $(".preloader__pct"), monte = $(".preloader__monte"), mot = $(".preloader__mot");
+    const mots = ["(ça arrive, promis…)", "(j'encre les formes…)", "(je cale le bleu…)", "(presque !)"];
+    const duree = 2200, t0 = performance.now();
     let pret = false;
     Promise.all([document.fonts.ready, new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r)))]).then(() => (pret = true));
     (function compter(t) {
       let p = Math.min(1, (t - t0) / duree);
-      if (!pret) p = Math.min(p, 0.92);
+      if (!pret) p = Math.min(p, 0.9);
       const v = Math.round((1 - Math.pow(1 - p, 3)) * 100);
-      cpt.textContent = v;
-      $(".preloader__mot").textContent = mots[Math.min(3, Math.floor(v / 26))];
+      pct.textContent = v;
+      monte.style.transform = `scaleY(${v / 100})`;
+      pl.classList.toggle("passe", v >= 50);
+      mot.textContent = mots[Math.min(3, Math.floor(v / 26))];
       if (v < 100) return requestAnimationFrame(compter);
-      setTimeout(sortir, 250);
+      setTimeout(sortir, 200);
     })(t0);
     function sortir() {
       pl.classList.add("sort");
-      const t1 = performance.now(), d = 1100;
       fini();
-      (function anim(t) {
-        const p = Math.min(1, (t - t1) / d);
-        const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-        const bosse = 100 + Math.sin(p * Math.PI) * 12;
-        chemin.setAttribute("d", `M0,0H100V100Q50,${bosse},0,100Z`);
-        pl.style.transform = `translateY(${-e * 112}%)`;
-        if (p < 1) return requestAnimationFrame(anim);
-        pl.remove();
+      setTimeout(() => {
+        pl.hidden = true;
         document.body.classList.remove("is-loading");
-      })(t1);
+      }, 1100);
     }
   };
 
   /* ---------- Pied de page ---------- */
   window.piedDePage = () =>
-    `<footer class="pied"><span>© ${new Date().getFullYear()} ${D.nom}</span><span class="main" style="font-size:20px">fait main, avec beaucoup de bleu</span><a href="mailto:${D.email}" class="roule">${D.email}</a></footer>`;
+    `<footer class="pied"><span>© ${new Date().getFullYear()} ${D.nom}</span><span class="main" style="font-size:20px">(fait main, avec beaucoup de bleu)</span><a href="mailto:${D.email}" class="roule">${D.email}</a></footer>`;
 })();

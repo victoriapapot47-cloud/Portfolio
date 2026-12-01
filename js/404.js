@@ -3,7 +3,7 @@
    ========================================================== */
 (() => {
   $("#contenu").innerHTML = `
-    <section class="perdu">
+    <section class="perdu" id="perdu" data-section="Page perdue">
       <div>
         <div class="perdu__chiffres" aria-label="404">4<img src="assets/svg/fleur-riso.svg" alt="" data-tourne>4</div>
         <img class="perdu__perso" src="assets/svg/personnage-riso.svg" alt="">
@@ -11,6 +11,8 @@
         <a class="bouton" href="index.html"><img src="assets/svg/fleche-gauche.svg" alt="">retour à l'accueil</a>
       </div>
     </section>`;
+
+  construireNavCote();
 
   // Des flèches et des étoiles qui fuient la souris
   const zone = $(".perdu");
