@@ -1242,3 +1242,65 @@ body { background: var(--papier), var(--rose); }
 .bande__nav a.actif::before { color: var(--jaune); }
 :root { --bande: 30px; }
 @media (max-width: 760px) { :root { --bande: 18px; } }
+
+/* ---------- MENU BURGER ANIMÉ (tes icônes) ---------- */
+.bouton-menu.burger,
+.sur-fonce .bouton-menu.burger,
+.menu-ouvert .bouton-menu.burger {
+  top: 14px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  transform: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--bleu);
+}
+.burger__svg { width: 42px; height: auto; overflow: visible; order: 2; }
+.burger__tout {
+  fill: var(--bleu);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.3s;
+  animation: burger-respire 5.2s ease-in-out infinite;
+}
+.burger__haut, .burger__bas, .burger__barre {
+  transform-box: view-box;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s;
+}
+.burger__barre {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition-delay: calc(var(--k) * 60ms);
+}
+/* les barres sont placées en coordonnées absolues : on compense le fill-box */
+.burger__barre { transform-box: view-box; transform-origin: 166px 13.5px; }
+.burger__mot {
+  font-family: var(--main);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--bleu);
+  opacity: 0;
+  transform: translateX(8px) rotate(-6deg);
+  transition: opacity 0.3s, transform 0.5s var(--ease);
+}
+.bouton-menu.burger:hover .burger__mot, .menu-ouvert .burger__mot { opacity: 1; transform: translateX(0) rotate(-6deg); }
+.bouton-menu.burger:hover .burger__tout { animation: burger-gigote 0.6s ease-in-out; }
+.bouton-menu.burger:active .burger__svg { transform: scale(0.86); transition: transform 0.1s; }
+.burger__svg { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+/* menu ouvert : 0 barre, les dômes se referment et pivotent (comme un bouton « fermer ») */
+.menu-ouvert .burger__tout { transform: rotate(90deg) scale(0.9); animation: none; }
+/* couleurs : bleu sur rose, jaune sur les fonds bleus */
+.sur-fonce .burger__tout, .menu-ouvert .burger__tout { fill: var(--jaune); }
+.sur-fonce .burger__mot, .menu-ouvert .burger__mot { color: var(--jaune); }
+@keyframes burger-respire {
+  0%, 86%, 100% { transform: none; }
+  90% { transform: scale(1.06, 0.94); }
+  94% { transform: scale(0.96, 1.04) rotate(-3deg); }
+}
+@keyframes burger-gigote {
+  25% { transform: rotate(-8deg); }
+  60% { transform: rotate(6deg); }
+}

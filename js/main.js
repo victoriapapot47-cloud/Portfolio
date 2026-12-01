@@ -77,7 +77,18 @@
       </svg>
       <span class="logo-central__bulle">(accueil)</span>
     </a>
-    <button class="bouton-menu" aria-expanded="false" aria-controls="menu">menu</button>
+    <button class="bouton-menu burger" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu">
+      <svg class="burger__svg" viewBox="0 0 332 541" aria-hidden="true">
+        <g class="burger__tout">
+          <path class="burger__haut" d="M1,147 C1,64 75,0 166,0 C257,0 331,64 331,147 Z"/>
+          <rect class="burger__barre" x="1" y="0" width="330" height="27" rx="13.5" style="--k:0"/>
+          <rect class="burger__barre" x="1" y="0" width="330" height="27" rx="13.5" style="--k:1"/>
+          <rect class="burger__barre" x="1" y="0" width="330" height="27" rx="13.5" style="--k:2"/>
+          <path class="burger__bas" d="M1,0 L331,0 C331,83 257,147 166,147 C75,147 1,83 1,0 Z"/>
+        </g>
+      </svg>
+      <span class="burger__mot">menu</span>
+    </button>
     <nav class="menu" id="menu" aria-label="Menu principal">
       <div class="menu__fond"></div>
       <a class="sticker" href="about.html" style="left:28%;top:36%;width:clamp(170px,22vw,300px);height:clamp(170px,22vw,300px);--r:-8deg;color:var(--bleu)">
@@ -112,10 +123,55 @@
   const basculerMenu = (ouvrir) => {
     const o = ouvrir ?? !document.body.classList.contains("menu-ouvert");
     document.body.classList.toggle("menu-ouvert", o);
-    boutonMenu.textContent = o ? "fermer" : "menu";
     boutonMenu.setAttribute("aria-expanded", o);
+    boutonMenu.setAttribute("aria-label", o ? "Fermer le menu" : "Ouvrir le menu");
+    boutonMenu.querySelector(".burger__mot").textContent = o ? "fermer" : "menu";
+    burger(o ? 0 : 1);
   };
   boutonMenu.addEventListener("click", () => basculerMenu());
+
+  /* ---------- Burger animé (à partir de tes icônes : 0, 1, 2 ou 3 barres) ----------
+     Repos : 1 barre · survol : 3 barres · scroll rapide : 2-3 barres
+     menu ouvert : 0 barre, les deux dômes se referment et pivotent */
+  const HAUT = 147, GAP = 41, BARRE = 27, PAS = 68, VIDE = 44, BOITE = 541;
+  const haut = $(".burger__haut"), bas = $(".burger__bas"), barres = $$(".burger__barre");
+  let nBurger = -1;
+  function burger(n) {
+    if (n === nBurger) return;
+    nBurger = n;
+    const total = n === 0 ? HAUT * 2 + VIDE : HAUT * 2 + GAP * 2 + n * BARRE + (n - 1) * (PAS - BARRE);
+    const y0 = (BOITE - total) / 2;
+    haut.style.transform = `translateY(${y0}px)`;
+    bas.style.transform = `translateY(${y0 + total - HAUT}px)`;
+    barres.forEach((b, k) => {
+      const visible = k < n;
+      const y = visible ? y0 + HAUT + GAP + k * PAS : BOITE / 2 - BARRE / 2;
+      b.style.transform = `translateY(${y}px) scaleX(${visible ? 1 : 0})`;
+      b.style.opacity = visible ? 1 : 0;
+    });
+    boutonMenu.dataset.n = n;
+  }
+  burger(1);
+  const ouvert = () => document.body.classList.contains("menu-ouvert");
+  let survol = false, retour = 0;
+  boutonMenu.addEventListener("pointerenter", () => { survol = true; if (!ouvert()) burger(3); });
+  boutonMenu.addEventListener("pointerleave", () => { survol = false; if (!ouvert()) burger(1); });
+  // plus on scrolle vite, plus le burger « s'empile »
+  let dernierY = scrollY, dernierT = performance.now();
+  addEventListener("scroll", () => {
+    const t = performance.now(), v = Math.abs(scrollY - dernierY) / Math.max(1, t - dernierT);
+    dernierY = scrollY; dernierT = t;
+    if (ouvert() || survol) return;
+    burger(v > 2.2 ? 3 : v > 0.9 ? 2 : nBurger);
+    clearTimeout(retour);
+    retour = setTimeout(() => !ouvert() && !survol && burger(1), 260);
+  }, { passive: true });
+  // petite respiration de temps en temps (1 → 2 → 1)
+  setInterval(() => {
+    if (ouvert() || survol || document.hidden || nBurger !== 1) return;
+    burger(2);
+    setTimeout(() => !ouvert() && !survol && burger(1), 420);
+  }, 5200);
   addEventListener("keydown", (e) => e.key === "Escape" && basculerMenu(false));
 
   // Stickers déplaçables (un clic sans glisser = navigation)
