@@ -1,6 +1,7 @@
 /* ==========================================================
    PORTFOLIO — style riso / vectoriel texturé / fait main
-   Palette stricte : bleu #0f06a0 · nuit #0f0f4c · blanc
+   Palette : rose #FFE8F0 (fond) · bleu #1500FE · pêche #FFC7B0
+             bleu clair #D6EBFB · jaune #EBD62A (accents)
    ========================================================== */
 
 @font-face { font-family: "Apfel Grotezk"; src: url("../assets/fonts/ApfelGrotezk-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -8,9 +9,16 @@
 @font-face { font-family: "Apfel Grotezk Brukt"; src: url("../assets/fonts/ApfelGrotezk-Brukt.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 :root {
-  --bleu: #0f06a0;
-  --nuit: #0f0f4c;
-  --blanc: #ffffff;
+  --rose: #FFE8F0;   /* fond général */
+  --bleu: #1500FE;   /* texte, formes, sections foncées */
+  --peche: #FFC7B0;
+  --ciel: #D6EBFB;   /* sections bleu clair */
+  --jaune: #EBD62A;  /* accents de contraste */
+  /* alias historiques */
+  --nuit: var(--bleu);
+  --blanc: var(--rose);
+  /* texture papier Canson (réf. 6) posée sur chaque fond */
+  --papier: url("../assets/textures/canson.svg") 0 0 / 400px;
 
   --serif: "Newsreader", "Times New Roman", serif;
   --sans: "Apfel Grotezk", system-ui, sans-serif;
@@ -375,7 +383,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sticker.attrape { cursor: grabbing; transition: none; }
 .sticker__forme {
   position: absolute; inset: 0;
-  filter: drop-shadow(0 0 0 var(--blanc)) drop-shadow(5px 7px 0 rgba(15, 15, 76, 0.55));
+  filter: drop-shadow(0 0 0 var(--blanc)) drop-shadow(5px 7px 0 rgba(21, 0, 254, 0.55));
 }
 .sticker__forme svg { width: 100%; height: 100%; overflow: visible; }
 .sticker__forme path {
@@ -702,7 +710,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   max-height: 66svh;
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 30px 60px rgba(15, 15, 76, 0.45);
+  box-shadow: 0 30px 60px rgba(21, 0, 254, 0.45);
   transform: rotate(3deg);
 }
 .p-couverture > * { width: 100%; height: 100%; }
@@ -742,7 +750,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .p-images--2 { grid-template-columns: 1fr 1fr; }
 .p-images--2 .visuel { aspect-ratio: 4 / 5; }
 .p-images--carte { grid-template-columns: minmax(0, 0.8fr); justify-content: end; }
-.p-images--carte .visuel { aspect-ratio: 4 / 3; box-shadow: 0 30px 60px rgba(15, 15, 76, 0.25); }
+.p-images--carte .visuel { aspect-ratio: 4 / 3; box-shadow: 0 30px 60px rgba(21, 0, 254, 0.25); }
 .p-images--decale { grid-template-columns: 1fr 1fr 1fr; align-items: start; }
 .p-images--decale .visuel { aspect-ratio: 3 / 4; }
 .p-images--decale > :nth-child(2) { margin-top: 18vh; }
@@ -954,7 +962,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   border-radius: 6px; font-size: 13px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
 }
 .poste { padding: 16px 0; }
-.poste + .poste { border-top: 1.5px dashed rgba(15, 6, 160, 0.35); }
+.poste + .poste { border-top: 1.5px dashed rgba(21, 0, 254, 0.35); }
 .poste header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .poste h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 2vw, 30px); letter-spacing: -0.015em; margin-right: auto; }
 .tag-date { padding: 3px 9px 4px; background: var(--bleu); color: var(--blanc); border-radius: 5px; font-size: 11px; font-weight: 500; }
@@ -1043,3 +1051,164 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .p-hero__titre .ligne, .titre-xxl .ligne { padding-top: 0.22em; margin-top: -0.22em; }
 .intro__salut { margin-bottom: 0.35em; }
 .contact__mail { display: table; }
+
+
+/* ==========================================================
+   PALETTE V2 + PAPIER CANSON + SON + PINCEAU + LIGNE
+   ========================================================== */
+body { background: var(--papier), var(--rose); }
+::selection { background: var(--jaune); color: var(--bleu); }
+.grain, .fibres, .poussiere { display: none; }
+
+/* Sections : rose par défaut, parfois bleu clair, parfois bleu foncé */
+.manifeste { background: var(--papier), var(--ciel); }
+.contact { background: var(--papier), var(--bleu); color: var(--rose); }
+.contact__geant { color: var(--rose); }
+.contact__etoiles { content: url("../assets/svg/etoiles-jaune.svg"); }
+.menu__fond { background: var(--papier), var(--bleu); }
+.p-suite { background: var(--papier), var(--ciel); }
+.p-appel { background: var(--papier), var(--bleu); color: var(--rose); }
+
+/* Accents jaunes */
+.bouton-menu { background: var(--jaune); color: var(--bleu); box-shadow: 0 0 0 3px var(--rose), 3px 5px 0 3px var(--bleu); }
+.menu-ouvert .bouton-menu { background: var(--rose); color: var(--bleu); }
+.manifeste__texte .mot.manu { color: var(--bleu); background: linear-gradient(transparent 58%, var(--jaune) 58%, var(--jaune) 90%, transparent 90%); }
+.intro__texte i { text-decoration: underline var(--jaune) 0.2em; text-underline-offset: -0.02em; text-decoration-skip-ink: none; }
+.roue__fleur path { fill: var(--jaune); opacity: 1; }
+.curseur__pastille { background: var(--jaune); border-color: var(--bleu); box-shadow: 3px 4px 0 var(--bleu); }
+.curseur__fleur path { stroke: var(--rose); }
+.sur-fonce .curseur__fleur path, .menu-ouvert .curseur__fleur path { fill: var(--jaune); stroke: var(--bleu); }
+.p-mini__legende { background: var(--jaune); }
+.a-illu__bulle { background: var(--jaune); color: var(--bleu); }
+.tag-role { background: var(--jaune); color: var(--bleu); }
+.cv__telecharger { background: var(--jaune); color: var(--bleu); border-color: var(--bleu); box-shadow: 3px 4px 0 var(--bleu); }
+.chiffre:nth-child(odd) { background: var(--bleu); color: var(--rose); }
+.chiffre:nth-child(odd) span { color: var(--rose); }
+.chiffre:nth-child(even) { background: var(--jaune); }
+.chiffre:nth-child(4) { background: var(--ciel); }
+.fenetre { background: var(--papier), var(--rose); }
+.fenetre--grande { background: var(--papier), var(--ciel); }
+.fenetre__barre { color: var(--rose); }
+.fenetre__barre i { border-color: var(--rose); }
+.fenetre__barre i:last-child { background: var(--jaune); border-color: var(--jaune); }
+.a-liste li:hover, .pilule:hover { background: var(--bleu); color: var(--rose); }
+
+/* Bandes latérales */
+.bande { background: var(--papier), var(--bleu); color: var(--rose); }
+.bande__barre { background: rgba(255, 232, 240, 0.25); }
+.bande__barre i { background: var(--jaune); }
+.sur-fonce .bande, .menu-ouvert .bande { background: var(--papier), var(--ciel); color: var(--bleu); }
+.sur-fonce .bande__barre i, .menu-ouvert .bande__barre i { background: var(--bleu); }
+
+/* Visuels générés */
+.visuel--bleu { background: var(--papier), var(--bleu); }
+.visuel--ciel { background: var(--papier), var(--ciel); }
+.visuel--peche { background: var(--papier), var(--peche); }
+.visuel--jaune { background: var(--papier), var(--jaune); }
+.visuel--rose { background: var(--papier), var(--rose); }
+.visuel--bleu .visuel__legende { color: var(--rose); }
+.carte__visuel { border-color: var(--bleu); box-shadow: 6px 8px 0 var(--bleu); }
+
+/* Page projet */
+.p-hero { background: var(--bleu); color: var(--rose); }
+.p-tag { border-color: var(--jaune); color: var(--jaune); }
+.p-hero__note { color: var(--jaune); }
+.pilule--blanche { border-color: var(--jaune); color: var(--bleu); background: var(--jaune); }
+.pilule--blanche img { filter: none; }
+.pilule--blanche:hover { background: var(--rose); border-color: var(--rose); color: var(--bleu); }
+
+/* Preloader (réf. 5) aux nouvelles couleurs */
+.preloader { background: var(--papier), var(--rose); }
+.preloader__monte { background: var(--papier), var(--bleu); }
+.preloader__info { mix-blend-mode: normal; color: var(--rose); }
+.preloader__mot { color: var(--rose); }
+.preloader.passe .preloader__nom { color: var(--rose); }
+.preloader.passe .preloader__fleur { content: url("../assets/svg/fleur-jaune.svg"); }
+/* Choix avec / sans le son (réf. 7 : Emotion) */
+.preloader__entrer {
+  position: absolute; left: 50%; top: calc(50% + 110px);
+  transform: translate(-50%, 20px);
+  display: grid; justify-items: center; gap: 12px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.5s, transform 0.6s var(--ease);
+}
+.preloader.choix { pointer-events: auto; }
+.preloader.choix .preloader__entrer { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.preloader.choix .preloader__mot { opacity: 0; }
+.preloader__avec {
+  padding: 12px 24px 13px;
+  background: var(--jaune); color: var(--bleu);
+  border-radius: 999px;
+  font-family: var(--sans); font-size: 15px; font-weight: 500;
+  box-shadow: 0 0 0 3px var(--rose);
+  transition: transform 0.4s var(--ease);
+}
+.preloader__avec:hover { transform: scale(1.06) rotate(-2deg); }
+.preloader__sans { color: var(--rose); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Bouton son (barres animées, comme Nesil / Emotion) */
+.bouton-son {
+  position: fixed;
+  left: calc(var(--bande) + 14px); bottom: 14px;
+  z-index: 950;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 12px 8px;
+  background: var(--rose);
+  border: 2px solid var(--bleu);
+  border-radius: 999px;
+  color: var(--bleu);
+  font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+  box-shadow: 2px 3px 0 var(--bleu);
+}
+.bouton-son.on { background: var(--jaune); }
+.bouton-son__barres { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.bouton-son__barres i { width: 2px; height: 3px; background: currentColor; border-radius: 1px; }
+.bouton-son.on .bouton-son__barres i { animation: barre 0.9s ease-in-out infinite; }
+.bouton-son.on .bouton-son__barres i:nth-child(2) { animation-delay: -0.3s; }
+.bouton-son.on .bouton-son__barres i:nth-child(3) { animation-delay: -0.6s; }
+.bouton-son.on .bouton-son__barres i:nth-child(4) { animation-delay: -0.15s; }
+@keyframes barre { 0%, 100% { height: 3px; } 50% { height: 12px; } }
+
+/* Survol pinceau / flou (réf. 8) */
+.a-pinceau { position: relative; overflow: hidden; }
+.p-images .a-pinceau { border-radius: 18px; }
+.pinceau {
+  position: absolute; inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  filter: blur(10px) saturate(1.3);
+  transform: scale(1.08);
+  opacity: 0;
+  transition: opacity 0.35s;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.pinceau > .visuel { width: 100%; height: 100%; }
+
+/* Grande ligne qui se dessine au scroll (réf. 10) */
+.ligne-scroll {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+.ligne-scroll path { fill: none; stroke: var(--bleu); stroke-width: clamp(30px, 4.2vw, 64px); stroke-linecap: round; }
+.ligne-deco {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0) rotate(-40deg);
+  transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ligne-deco.visible { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+.p-parcours { position: relative; overflow: hidden; padding-bottom: 14vh; }
+.p-parcours > section, .p-parcours > blockquote { position: relative; z-index: 1; }
+.p-intro__texte, .p-bloc__entete > *, .p-citation {
+  background: var(--papier), var(--rose);
+  border-radius: 18px;
+}
+.p-intro__texte { padding: clamp(20px, 3vw, 44px); border: 2px solid var(--bleu); box-shadow: 6px 8px 0 var(--bleu); }
+.p-bloc__entete > * { padding: 14px 20px; }
+.p-citation { margin: 20vh var(--gouttiere) 4vh; padding: 40px; border: 2px solid var(--bleu); background: var(--papier), var(--jaune); }
+.a-scene { overflow: hidden; }
+.p-couverture.a-pinceau { position: absolute; }

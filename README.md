@@ -8,8 +8,14 @@ cd portfolio && python3 -m http.server 8000
 
 puis http://localhost:8000 (ajouter `?preloader` à l'URL pour revoir le chargement).
 
-## Palette (stricte)
-`#0f06a0` bleu · `#0f0f4c` nuit · `#ffffff` blanc
+## Palette
+`#FFE8F0` rose (fond général) · `#1500FE` bleu (texte, formes, sections foncées) · `#D6EBFB` bleu clair (sections) ·
+`#FFC7B0` pêche · `#EBD62A` jaune (accents). Texture papier Canson sur tous les fonds (`assets/textures/canson.svg`).
+
+## Son (réf. 7)
+`js/son.js` : bruitages (clic, survol, sticker, menu, changement de page) et musique d'ambiance générés en direct
+(Web Audio API, aucun fichier). À la première visite, le preloader propose « entrer avec / sans le son » ;
+le choix est mémorisé et modifiable avec le bouton « son » en bas à gauche.
 
 ## Typos (à changer dans `css/style.css` → `:root`)
 - **Newsreader** (titres, Google Fonts) — alternative libre la plus proche de TRJN DaVinci (réf. 3)

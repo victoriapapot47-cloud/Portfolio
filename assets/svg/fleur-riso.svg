@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80.14 80.14" overflow="visible"><defs><filter id="r" x="-5%" y="-5%" width="115%" height="115%"><feMerge result="src"><feMergeNode in="SourceGraphic"/></feMerge><feFlood flood-color="#0f0f4c" flood-opacity=".55"/><feComposite in2="SourceAlpha" operator="in"/><feOffset dx="0.80" dy="0.56" result="ombre"/><feMerge result="src2"><feMergeNode in="ombre"/><feMergeNode in="src"/></feMerge><feTurbulence type="fractalNoise" baseFrequency="3.431" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.5" result="t"/><feComposite in="src2" in2="t" operator="in"/></filter></defs><g filter="url(#r)"><defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80.14 80.14"><defs>
     <style>
       .cls-1 {
-        fill: #0f06a0;
+        fill: #1500FE;
       }
     </style>
   </defs>
@@ -21,4 +21,4 @@
       </g>
     </g>
   </g>
-</g></svg>
+</svg>

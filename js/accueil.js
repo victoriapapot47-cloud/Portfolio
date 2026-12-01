@@ -25,6 +25,7 @@
       </a>`
     )
     .join("");
+  activerPinceau(piste);
   $(".cpt-total").textContent = String(projets.length).padStart(2, "0");
 
   /* ---------- Agrandissement carte → page projet (réf. 12) ---------- */

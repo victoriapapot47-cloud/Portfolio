@@ -19,7 +19,7 @@
   const nbImages = [1, 2, 1, 3, 1];
 
   $("#contenu").innerHTML = `
-    <header class="p-hero" id="haut" data-section="${p.titre}">
+    <header class="p-hero" id="haut" data-section="${p.titre}" data-fonce>
       <div class="p-hero__fond" aria-hidden="true">${visuel(p, 0, false)}</div>
       <div class="p-couverture">${visuel(p, 0)}</div>
       <div class="p-hero__texte">
@@ -32,6 +32,7 @@
       <span class="main p-hero__note">(scrolle pour les détails)</span>
     </header>
 
+    <div class="p-parcours">
     <section class="p-intro" id="intro" data-section="En bref">
       <div class="p-intro__texte apparait">
         <span class="main note">(détails)</span>
@@ -58,6 +59,8 @@
       </section>
       ${k === 2 ? `<blockquote class="p-citation apparait">« Une phrase forte sur l'intention du projet. »<span class="main">(une note manuscrite pour l'humain derrière)</span></blockquote>` : ""}`
     ).join("")}
+
+    </div>
 
     <section class="p-suite" id="autres" data-section="Découvrez aussi">
       <div class="p-suite__entete">
@@ -91,6 +94,41 @@
   construireNavCote();
   preparerRoule();
   observerRevelations();
+  activerPinceau();
+
+  /* ---------- Effet de scroll façon Two26 (réf. 10) ----------
+     une grande ligne bleue serpente derrière le projet et se dessine
+     au fil du scroll ; des illustrations s'y accrochent au passage */
+  const parcours = $(".p-parcours");
+  const majLigne = ligneScroll(parcours, {
+    boucles: 6,
+    decors: [
+      { src: "fleur-riso.svg", a: 0.1, taille: "clamp(60px, 7vw, 110px)" },
+      { src: "etoiles-riso.svg", a: 0.27, taille: "clamp(70px, 8vw, 130px)" },
+      { src: "fleche-droite-riso.svg", a: 0.45, taille: "clamp(50px, 5vw, 80px)" },
+      { src: "personnage-riso.svg", a: 0.62, taille: "clamp(80px, 9vw, 140px)" },
+      { src: "fleur-riso.svg", a: 0.8, taille: "clamp(50px, 5vw, 90px)" },
+      { src: "etoiles-riso.svg", a: 0.95, taille: "clamp(60px, 7vw, 110px)" },
+    ],
+  });
+  // les images glissent et se redressent en entrant (parallaxe douce)
+  const images = $$(".p-images > div");
+  let actif = false;
+  const boucle = () => {
+    const r = parcours.getBoundingClientRect();
+    majLigne((innerHeight * 0.65 - r.top) / r.height);
+    images.forEach((im, k) => {
+      const b = im.getBoundingClientRect();
+      const d = Math.max(-1, Math.min(1, (b.top + b.height / 2 - innerHeight / 2) / innerHeight));
+      im.style.translate = `0 ${(d * 60).toFixed(1)}px`;
+      im.style.rotate = `${(d * (k % 2 ? 3 : -3)).toFixed(2)}deg`;
+    });
+    actif = false;
+  };
+  const lancer = () => { if (!actif) { actif = true; requestAnimationFrame(boucle); } };
+  addEventListener("scroll", lancer, { passive: true });
+  addEventListener("resize", lancer);
+  lancer();
 
   /* ---------- Arrivée depuis une carte agrandie (réf. 12) ---------- */
   if (sessionStorage.getItem("agrandi") === p.slug) {

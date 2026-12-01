@@ -37,7 +37,7 @@ window.PORTFOLIO = {
       resume:
         "Un carnet illustré à la main, relié en japonaise, qui raconte une année de croquis et de trajets.",
       motif: "etoiles",
-      fond: "blanc",
+      fond: "ciel",
     },
     {
       slug: "campagne-armees",
@@ -49,7 +49,7 @@ window.PORTFOLIO = {
       resume:
         "Déclinaison d'une campagne de communication interne : affiches, supports numériques et motion.",
       motif: "fleches",
-      fond: "nuit",
+      fond: "peche",
     },
     {
       slug: "affiches-typo",
@@ -61,7 +61,7 @@ window.PORTFOLIO = {
       resume:
         "Une série d'affiches expérimentales autour d'un caractère dessiné pendant un workshop d'une semaine.",
       motif: "logo",
-      fond: "blanc",
+      fond: "jaune",
     },
     {
       slug: "packaging-the",
@@ -73,7 +73,7 @@ window.PORTFOLIO = {
       resume:
         "Packaging pour une gamme de thés : illustrations vectorielles texturées, système de couleurs et étiquettes.",
       motif: "fleur",
-      fond: "nuit",
+      fond: "bleu",
     },
     {
       slug: "illustrations",
@@ -85,7 +85,7 @@ window.PORTFOLIO = {
       resume:
         "Une galerie de personnages vectoriels au grain riso, nés en marge de mes carnets.",
       motif: "personnage",
-      fond: "bleu",
+      fond: "rose",
     },
   ],
 

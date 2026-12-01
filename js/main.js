@@ -45,9 +45,6 @@
         <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
     </svg>
-    <div class="fibres" aria-hidden="true"></div>
-    <div class="poussiere" aria-hidden="true"></div>
-    <div class="grain" aria-hidden="true"></div>
     <div class="rideau" aria-hidden="true"></div>`
   );
 
@@ -69,8 +66,7 @@
     </aside>
     <a class="logo-central" href="index.html" aria-label="Retour à l'accueil" data-curseur="accueil">
       <svg class="logo-anime" viewBox="${window.LOGO.vb}" aria-hidden="true">
-        <defs><filter id="logo-riso" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.6" result="t"/><feComposite in="SourceGraphic" in2="t" operator="in"/></filter></defs>
-        <g filter="url(#logo-riso)">${window.LOGO.petales
+        <g>${window.LOGO.petales
           .map((d, i) => {
             const [cx, cy] = window.LOGO.centres[i];
             const [w, h] = window.LOGO.vb.split(" ").slice(2).map(Number);
@@ -85,19 +81,19 @@
     <nav class="menu" id="menu" aria-label="Menu principal">
       <div class="menu__fond"></div>
       <a class="sticker" href="about.html" style="left:28%;top:36%;width:clamp(170px,22vw,300px);height:clamp(170px,22vw,300px);--r:-8deg;color:var(--bleu)">
-        <span class="sticker__forme tremble" style="fill:var(--blanc)">${svgForme("bulle")}</span>
+        <span class="sticker__forme tremble" style="fill:var(--jaune)">${svgForme("bulle")}</span>
         <span class="sticker__texte">about<small>qui suis-je ?</small></span>
       </a>
-      <a class="sticker" href="index.html#projets" style="left:62%;top:30%;width:clamp(200px,26vw,360px);height:clamp(200px,26vw,360px);--r:6deg;color:var(--blanc)">
-        <span class="sticker__forme tremble" style="fill:var(--nuit)">${svgForme("fleur")}</span>
+      <a class="sticker" href="index.html#projets" style="left:62%;top:30%;width:clamp(200px,26vw,360px);height:clamp(200px,26vw,360px);--r:6deg;color:var(--bleu)">
+        <span class="sticker__forme tremble" style="fill:var(--ciel)">${svgForme("fleur")}</span>
         <span class="sticker__texte">projets<small>mes travaux</small></span>
       </a>
       <a class="sticker" href="cv.html" style="left:40%;top:70%;width:clamp(180px,21vw,290px);height:clamp(115px,13.4vw,186px);--r:-4deg;color:var(--bleu)">
-        <span class="sticker__forme tremble" style="fill:var(--blanc)">${svgForme("etiquette")}</span>
+        <span class="sticker__forme tremble" style="fill:var(--peche)">${svgForme("etiquette")}</span>
         <span class="sticker__texte">CV<small>mon parcours</small></span>
       </a>
       <a class="sticker" href="404.html" style="left:75%;top:68%;width:clamp(150px,17vw,240px);height:clamp(145px,16.4vw,232px);--r:12deg;color:var(--bleu)">
-        <span class="sticker__forme tremble" style="fill:var(--blanc)">${svgForme("flecheD")}</span>
+        <span class="sticker__forme tremble" style="fill:var(--rose)">${svgForme("flecheD")}</span>
         <span class="sticker__texte" style="margin-right:22%">404<small>perdu·e ?</small></span>
       </a>
       <p class="menu__note">psst… les stickers se décollent, attrape-les !</p>
@@ -222,9 +218,10 @@
   const alea = (graine) => () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
   window.visuel = (projet, variante = 0, legende = true) => {
     if (projet.cover && variante === 0) return `<img class="visuel" src="${projet.cover}" alt="${projet.titre}">`;
-    const fond = ["bleu", "nuit", "blanc"][(["bleu", "nuit", "blanc"].indexOf(projet.fond) + variante) % 3];
-    const clair = fond !== "blanc";
-    const coul = clair ? "var(--blanc)" : "var(--bleu)";
+    const FONDS = ["bleu", "ciel", "peche", "jaune", "rose"];
+    const fond = FONDS[(Math.max(0, FONDS.indexOf(projet.fond)) + variante) % FONDS.length];
+    const clair = fond === "bleu"; // sur fond bleu, les formes passent en rose
+    const coul = clair ? "var(--rose)" : "var(--bleu)";
     const r = alea([...projet.slug].reduce((a, c) => a + c.charCodeAt(0), 0) * 31 + variante * 977 + 1);
     const img = (src, style) =>
       `<img src="${A}${src.replace(".svg", clair && src !== "personnage.svg" ? "-blanc.svg" : "-riso.svg")}" alt="" decoding="async" style="position:absolute;${style}">`;
@@ -245,11 +242,11 @@
       contenu += img("logo.svg", `width:${130 + r() * 40}%;left:${-35 - r() * 20}%;top:${25 + r() * 25}%;transform:rotate(${-90 + r() * 30}deg)`);
       contenu += img("fleur.svg", `width:18%;right:8%;top:8%`);
     } else {
-      contenu += `<span style="position:absolute;width:78%;aspect-ratio:1;left:11%;top:16%;border-radius:50%;background:${clair ? "var(--blanc)" : "var(--bleu)"}"></span>`;
+      contenu += `<span style="position:absolute;width:78%;aspect-ratio:1;left:11%;top:16%;border-radius:50%;background:${clair ? "var(--jaune)" : "var(--bleu)"}"></span>`;
       contenu += img("personnage.svg", `width:46%;left:27%;top:14%;transform:rotate(${r() * 16 - 8}deg)`);
       contenu += img("etoiles.svg", `width:26%;right:6%;top:6%`);
     }
-    return `<span class="visuel visuel--${fond}" style="color:${coul}">${contenu}${
+    return `<span class="visuel visuel--${fond} pinceau-ok" style="color:${coul}">${contenu}${
       legende ? `<span class="visuel__legende">visuel à venir</span>` : ""
     }</span>`;
   };
@@ -265,6 +262,7 @@
     }));
   }
   window.allerA = (href) => {
+    window.SON?.whoosh();
     sessionStorage.setItem("rideau", 1);
     rideau.classList.remove("part");
     rideau.classList.add("monte");
@@ -309,6 +307,10 @@
         <span class="preloader__info preloader__info--g">chargement <b class="preloader__pct">0</b>%</span>
         <span class="preloader__mot">(ça arrive, promis…)</span>
         <span class="preloader__info preloader__info--d">© ${new Date().getFullYear()} — portfolio</span>
+        <div class="preloader__entrer">
+          <button class="preloader__avec" data-son="on">♪ entrer avec le son</button>
+          <button class="preloader__sans" data-son="off">entrer sans le son</button>
+        </div>
       </div>`
     );
     const pl = $(".preloader"), pct = $(".preloader__pct"), monte = $(".preloader__monte"), mot = $(".preloader__mot");
@@ -325,9 +327,19 @@
       pl.classList.toggle("passe", v >= 50);
       mot.textContent = mots[Math.min(3, Math.floor(v / 26))];
       if (v < 100) return requestAnimationFrame(compter);
-      setTimeout(sortir, 200);
+      // première visite : on propose d'entrer avec ou sans le son (comme Emotion)
+      if (window.SON && !window.SON.decide()) {
+        pl.classList.add("choix");
+        $$(".preloader__entrer button", pl).forEach((b) =>
+          b.addEventListener("click", () => {
+            window.SON.choisir(b.dataset.son === "on");
+            sortir();
+          })
+        );
+      } else setTimeout(sortir, 200);
     })(t0);
     function sortir() {
+      if (pl.classList.contains("sort")) return;
       pl.classList.add("sort");
       fini();
       setTimeout(() => {
@@ -335,6 +347,101 @@
         document.body.classList.remove("is-loading");
       }, 1100);
     }
+  };
+
+  /* ---------- Survol « pinceau » sur les images (réf. 8) ----------
+     Une copie floutée de l'image apparaît sous la souris en traînée,
+     comme un coup de pinceau mouillé qui s'estompe. */
+  window.activerPinceau = (racine = document) => {
+    if (!fin || reduit) return;
+    $$(".carte__visuel, .p-images .apparait, .p-mini__visuel, .p-couverture", racine).forEach((el) => {
+      if (el.dataset.pinceau) return;
+      el.dataset.pinceau = 1;
+      el.classList.add("a-pinceau");
+      let calque = null, trace = [], anim = 0;
+      const dessiner = () => {
+        const t = performance.now();
+        trace = trace.filter((pt) => t - pt.t < 900);
+        if (!trace.length) { anim = 0; calque.style.opacity = 0; return; }
+        calque.style.opacity = 1;
+        calque.style.webkitMaskImage = calque.style.maskImage = trace
+          .map((pt) => {
+            const age = (t - pt.t) / 900, r = (1 - age) * pt.r;
+            return `radial-gradient(${(r * 1.25).toFixed(0)}px ${(r * 0.8).toFixed(0)}px at ${pt.x.toFixed(0)}px ${pt.y.toFixed(0)}px, #000 0, rgba(0,0,0,${(0.9 - age * 0.7).toFixed(2)}) 45%, transparent 100%)`;
+          })
+          .join(",");
+        anim = requestAnimationFrame(dessiner);
+      };
+      el.addEventListener("pointerenter", () => {
+        if (!calque) {
+          calque = document.createElement("div");
+          calque.className = "pinceau";
+          calque.setAttribute("aria-hidden", "true");
+          calque.innerHTML = el.querySelector(".visuel")?.outerHTML || el.innerHTML;
+          el.append(calque);
+        }
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (!calque) return;
+        const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        const der = trace[trace.length - 1];
+        // on ajoute des points intermédiaires pour une traînée continue
+        const pas = der ? Math.max(1, Math.floor(Math.hypot(x - der.x, y - der.y) / 18)) : 1;
+        for (let k = 1; k <= pas; k++) {
+          const px = der ? der.x + ((x - der.x) * k) / pas : x, py = der ? der.y + ((y - der.y) * k) / pas : y;
+          trace.push({ x: px, y: py, t: performance.now(), r: 55 + Math.random() * 30 });
+        }
+        if (trace.length > 26) trace = trace.slice(-26);
+        if (!anim) anim = requestAnimationFrame(dessiner);
+      });
+    });
+  };
+
+  /* ---------- Grande ligne qui se dessine au scroll (réf. 10) ----------
+     scene : conteneur ; options : décors à accrocher le long de la ligne */
+  window.ligneScroll = (scene, { boucles = 7, decors = [] } = {}) => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "ligne-scroll");
+    svg.setAttribute("aria-hidden", "true");
+    const chemin = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    svg.append(chemin);
+    scene.prepend(svg);
+    const elts = decors.map((d) => {
+      const img = document.createElement("img");
+      img.src = A + d.src;
+      img.alt = "";
+      img.className = "ligne-deco";
+      img.style.width = d.taille || "90px";
+      scene.append(img);
+      return { ...d, img };
+    });
+    let longueur = 1;
+    const tracer = () => {
+      const w = scene.offsetWidth, h = scene.offsetHeight;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      const pas = h / boucles;
+      let d = `M${w * 0.62},-40`;
+      for (let k = 0; k < boucles; k++) {
+        const y0 = k * pas, y1 = (k + 1) * pas, g = k % 2 === 0;
+        d += ` C${g ? w * 1.05 : -w * 0.05},${y0 + pas * 0.25} ${g ? -w * 0.05 : w * 1.05},${y1 - pas * 0.35} ${g ? w * 0.28 : w * 0.7},${y1}`;
+      }
+      chemin.setAttribute("d", d);
+      longueur = chemin.getTotalLength();
+      chemin.style.strokeDasharray = longueur;
+      elts.forEach((e) => {
+        const pt = chemin.getPointAtLength(longueur * e.a);
+        e.img.style.left = pt.x + "px";
+        e.img.style.top = pt.y + "px";
+      });
+    };
+    tracer();
+    addEventListener("resize", tracer);
+    addEventListener("load", tracer);
+    document.fonts.ready.then(tracer);
+    return (p) => {
+      chemin.style.strokeDashoffset = longueur * (1 - Math.min(1, p));
+      elts.forEach((e) => e.img.classList.toggle("visible", p >= e.a));
+    };
   };
 
   /* ---------- Pied de page ---------- */
