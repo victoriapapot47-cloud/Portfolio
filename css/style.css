@@ -1231,3 +1231,14 @@ body { background: var(--papier), var(--rose); }
 .p-intro__texte, .p-bloc__entete > * { padding: 0; }
 .p-citation { margin: 0; padding: 20vh var(--gouttiere) 4vh; }
 .a-bloc > .apparait, .a-bloc > h2, .a-bloc .num { padding: 0; }
+
+/* ---------- Bords : plus de bandes bleues, seulement les textes verticaux ---------- */
+.bande, .sur-fonce .bande, .menu-ouvert .bande { background: none; color: var(--bleu); }
+.sur-fonce .bande, .menu-ouvert .bande { color: var(--rose); }
+.bande__barre { background: rgba(21, 0, 254, 0.15); }
+.bande__barre i { background: var(--bleu); }
+.sur-fonce .bande__barre { background: rgba(255, 232, 240, 0.3); }
+.sur-fonce .bande__barre i, .menu-ouvert .bande__barre i { background: var(--jaune); }
+.bande__nav a.actif::before { color: var(--jaune); }
+:root { --bande: 30px; }
+@media (max-width: 760px) { :root { --bande: 18px; } }
